@@ -26,7 +26,6 @@ training_config = GRPOConfig(
     gradient_checkpointing=True,
     gradient_checkpointing_kwargs={"use_reentrant": False},
     num_generations=6,
-    max_prompt_length=512,
     max_completion_length=4096,
     temperature=0.7,
 

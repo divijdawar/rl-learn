@@ -4,6 +4,9 @@ import re
 from collections.abc import Sequence
 from typing import Any, Optional
 
+from latex2sympy2_extended import NormalizationConfig
+from math_verify import LatexExtractionConfig, parse, verify
+
 
 _FORMAT_PATTERN = re.compile(
     r"^\s*<think>\s*.+?\s*</think>\s*"
@@ -42,10 +45,6 @@ def accuracy_reward(
     answer: list[str] | None = None,
     **_: Any,
 ) -> list[Optional[float]]:
-
-    from latex2sympy2_extended import NormalizationConfig
-    from math_verify import LatexExtractionConfig, parse, verify
-
     references = solution if solution is not None else answer
     if references is None:
         raise ValueError("accuracy_reward requires a 'solution' or 'answer' column")
@@ -58,7 +57,6 @@ def accuracy_reward(
                 nits=False,
                 malformed_operators=False,
                 basic_latex=True,
-                equations=True,
                 boxed="all",
                 units=True,
             ),

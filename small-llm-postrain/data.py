@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+import re
 from datasets import Dataset, load_dataset
 
 
-DATASET_ID = "knoveleng/open-s1"
+DATASET_ID = "knoveleng/open-rs"
 
 SYSTEM_PROMPT = (
     "A conversation between User and Assistant. The user asks a question, "
@@ -20,6 +21,15 @@ SYSTEM_PROMPT = (
 
 REQUIRED_COLUMNS = {"problem", "answer"}
 
+_BOXED_RE = re.compile(r"\\boxed\{.*\}", re.DOTALL)
+
+
+def _wrap_boxed(answer: str) -> str:
+    """Wrap answer in \\boxed{...} if it isn't already."""
+    if _BOXED_RE.search(answer):
+        return answer
+    return f"\\boxed{{{answer}}}"
+
 
 def _build_prompt(example: dict[str, object]) -> dict[str, object]:
     problem = str(example["problem"])
@@ -30,7 +40,7 @@ def _build_prompt(example: dict[str, object]) -> dict[str, object]:
             {"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user", "content": problem},
         ],
-        "answer": answer,
+        "answer": _wrap_boxed(answer),
     }
 
 
