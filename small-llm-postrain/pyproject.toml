@@ -6,6 +6,7 @@ requires-python = ">=3.11,<3.13"
 dependencies = [
     "accelerate>=1.10,<2",
     "datasets>=4,<5",
+    "latex2sympy2-extended>=2.0,<3",
     "math-verify>=0.8,<1",
     "torch>=2.7,<3",
     "transformers>=4.56,<5",

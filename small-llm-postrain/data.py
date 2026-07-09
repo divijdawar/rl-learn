@@ -7,18 +7,23 @@ from datasets import Dataset, load_dataset
 
 DATASET_ID = "knoveleng/open-s1"
 
-SYSTEM_PROMPT = """A conversation between User and Assistant. The user asks a
-mathematics question, and the Assistant solves it. First provide the reasoning
-inside <think> and </think> tags. Then provide the final response inside
-<answer> and </answer> tags, with the final answer written as \\boxed{...}.
-Respond in English only."""
+SYSTEM_PROMPT = (
+    "A conversation between User and Assistant. The user asks a question, "
+    "and the Assistant solves it. The assistant first thinks about the reasoning "
+    "process in the mind and then provides the user with the answer, and put "
+    "your final answer within \\boxed{}. The reasoning process and answer "
+    "are enclosed within <think> </think> and <answer> </answer> tags, "
+    "respectively, i.e., <think> reasoning process here </think> "
+    "<answer> answer here </answer>. Note that respond by English, "
+    "NOT use other languages."
+)
 
 REQUIRED_COLUMNS = {"problem", "answer"}
 
 
 def _build_prompt(example: dict[str, object]) -> dict[str, object]:
-    problem = str(example["problem"]).strip()
-    answer = str(example["answer"]).strip()
+    problem = str(example["problem"])
+    answer = str(example["answer"])
 
     return {
         "prompt": [
@@ -35,7 +40,6 @@ def load_training_dataset(
     max_samples: int | None = None,
     seed: int = 42,
 ) -> Dataset:
-    """Load open-s1 and return leakage-free prompts with reference answers."""
     dataset = load_dataset(dataset_id, split=split)
 
     missing_columns = REQUIRED_COLUMNS.difference(dataset.column_names)
@@ -62,5 +66,3 @@ def load_training_dataset(
 
     return dataset
 
-
-__all__ = ["DATASET_ID", "SYSTEM_PROMPT", "load_training_dataset"]

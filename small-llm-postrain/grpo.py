@@ -1,14 +1,13 @@
 import torch
 from trl import GRPOConfig
 
-
 OUTPUT_DIR = "data/OpenRS-GRPO"
 SEED = 42
 MODEL_ID = "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B"
-DATASET_ID = "knoveleng/open-s1"
 
 training_config = GRPOConfig(
     output_dir=OUTPUT_DIR,
+    overwrite_output_dir=True,
     seed=SEED,
 
     # Precision and model loading
@@ -23,7 +22,7 @@ training_config = GRPOConfig(
     # Experiment 1: use the paper's selected 100-step checkpoint.
     max_steps=100,
     per_device_train_batch_size=6,
-    gradient_accumulation_steps=4,
+    gradient_accumulation_steps=12,
     gradient_checkpointing=True,
     gradient_checkpointing_kwargs={"use_reentrant": False},
     num_generations=6,
@@ -42,12 +41,12 @@ training_config = GRPOConfig(
     # Must match reward_funcs=[format_reward, accuracy_reward].
     reward_weights=[1.0, 2.0],
 
-    # Colocated rollout generation for a single 4-GPU training pipeline.
+    # Colocated rollout generation for single-GPU RTX Blackwell 6000 (96 GB).
     use_vllm=True,
     vllm_mode="colocate",
     vllm_tensor_parallel_size=1,
     vllm_gpu_memory_utilization=0.30,
-    vllm_max_model_length=4608,
+    vllm_max_model_length=5632,
     vllm_enable_sleep_mode=True,
     vllm_enforce_eager=True,
 
@@ -57,8 +56,8 @@ training_config = GRPOConfig(
     logging_first_step=True,
     log_completions=True,
     save_strategy="steps",
-    save_steps=50,
-    save_total_limit=3,
+    save_steps=25,
+    save_total_limit=None,
     report_to="wandb",
     remove_unused_columns=False,
 )
